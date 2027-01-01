@@ -1,0 +1,155 @@
+<elemtemplate class="layer" templateid="framingBase" templatename="Каркас базовый, стойки вертикально" id="[id]">
+        <settings>
+            <!--Настройки планок-->
+          <newelemplank>
+            <layer>[Слой архикад;type=layer]</layer>
+            <elemparam name="material">[3D материал;default=]</elemparam>
+            <elemparam name="cutfillpen">[Перо штриховки сечения;default=]</elemparam>
+            <elemparam name="cutfillbgpen">[Перо фона штриховки сечения;default=]</elemparam>
+            <elemparam name="cutlinepen">[Толщина и цвет линии контура разреза;default=]</elemparam>
+            <elemparam name="cutfill">[Тип штриховки сечения;default=]</elemparam>
+            <elemparam name="framingrule">[Правило раскладки;default=0]</elemparam>
+          </newelemplank>
+          <!--Настройки проекций каркаса-->
+          <neweleminsuprojside>
+            <objparam name="iShowID2D">[Показывать ID на чертежах;type=real;default=0]</objparam>
+          </neweleminsuprojside>
+          <!--настройки проекций изоляции-->
+          <neweleminsu>
+            <objparam name="iShowID3D">[Показывать ID на чертежах в 3d;type=real;default=0]</objparam>
+          </neweleminsu>
+        </settings>
+        <layers>
+            <!-- Общие настройки слоя каркаса-->
+          <layer name="Core" 
+                visible="1" 
+                thickness="[Толщина каркаса;type=length]" 
+                type="core" 
+                studmindist="[Мин. расстояние между стойками;type=length]" 
+                circletorect="[Макс. диаметр отверстия;type=length;default=0]" 
+                rotframing="[Поворот каркаса;type=real;default=0]">
+            
+              <!-- Левая крайняя вертикальная стойка -->
+            <planks group="vertical" axis="y" skipaxis="1">
+              <material id="[Левая стойка материал;default=@matid;type=matid]" zoff="[Левая стойка смещение Z;default=0]" rotangle="[Левая стойка поворот;type=real;default=0]"></material>
+              <force>
+                <parallel x1off="[Левая стойка смещение от центра;default=mat_thickness*0.5]"></parallel>
+              </force>
+            </planks>
+
+            <!-- Правая крайняя вертикальная стойка -->
+            <planks group="vertical" axis="y" skipaxis="1">
+              <material id="[Правая стойка материал;default=@matid;type=matid]" zoff="[Правая стойка смещение Z;default=0]" rotangle="[Правая стойка поворот;type=real;default=0]"></material>
+              <force>
+                <parallel x2off="-[Правая стойка смещение от центра;default=mat_thickness*0.5]"></parallel>
+              </force>
+            </planks>
+
+            <!-- Нижняя обвязка -->
+            <planks group="bottom" axis="x" skipaxis="1">
+              <material id="[Нижняя обвязка материал;default=@matid;type=matid]" zoff="[Нижняя обвязка смещение Z;default=@zoff]" rotangle="[Нижняя обвязка поворот;type=real;default=@rotangle]">
+                <objparam name="iCnc">[Нижняя обвязка ЧПУ;default=1;type=real]</objparam>
+                <layer>[Нижняя обвязка слой;]</layer>
+              </material>
+              <force>
+                <parallel x2off="-mat_thickness*0.5*abs(cos([rotangle_bot]*pi/180))-mat_height*0.5*abs(sin([rotangle_bot]*pi/180))"></parallel>
+              </force>
+            </planks>
+
+            <!-- Верхняя обвязка -->
+            <planks group="top" axis="x" skipaxis="1">
+              <material id="[Верхняя обвязка материал;default=@matid;type=matid]" zoff="[Верхняя обвязка смещение Z;default=@zoff]" rotangle="[Верхняя обвязка поворот;type=real;default=@rotangle]">
+                <objparam name="iCnc">[Верхняя обвязка ЧПУ;default=1;type=real]</objparam>
+                <layer>[Верхняя обвязка слой;]</layer>
+              </material>
+              <force>
+                <parallel x1off="mat_thickness*0.5*abs(cos([rotangle_top]*pi/180))+mat_height*0.5*abs(sin([rotangle_top]*pi/180))"></parallel>
+              </force>
+            </planks>
+
+            <!-- Основные стойки и проемы -->
+            <planks 
+                group="vertical" 
+                axis="y" opening_parallel="1" 
+                opening_normal="1" 
+                spacing="[Стойки шаг;type=length;default=0.6]" 
+                spacingtolerance="[Стойки допустимое отклонение шага;type=length;default=0.005]" 
+                framingrule="[Стойки правило раскладки;type=real;default=5]" 
+                zstagger="[Стойки смещение в шахматном порядке по Z;type=real;default=0]" 
+                gablehipsplit="[Стойки разделение на фронтонах/вальмах;type=real;default=0]">
+                
+              <material id="[Стойки материал;type=matid]" zoff="[Стойки смещение по Z;default=0]" rotangle="[Стойки поворот;type=real;default=0]" duplicate_zoff="[Стойки доп смещение по Z;type=length;default=0]"></material>
+              <opening_side>
+                <material id="[Проем доски материал;default=@matid;type=matid]" zoff="[Проем доски смещение по Z;default=@zoff]" rotangle="[Проем доски поворот;type=real;default=@rotangle]"></material>
+              </opening_side>
+              <opening_bot>
+                <material id="[Проем низ материал;default=@matid;type=matid]" zoff="[Проем низ смещение Z;default=@zoff]" rotangle="[Проем низ поворот;type=real;default=@rotangle]"></material>
+              </opening_bot>
+              <opening_top>
+                <material id="[Проем верх материал;default=@matid;type=matid]" zoff="[Проем верх смещение Z;default=@zoff]" rotangle="[Проем верх поворот;type=real;default=@rotangle]"></material>
+              </opening_top>
+            </planks>
+
+            <!-- Прочие наклонные/остаточные доски -->
+            <planks group="contourtilted" axis="unused" contour_unused="1" opening_unused="1">
+              <material id="[Наклонные доски материал;default=@matid;type=matid]" zoff="[Наклонные доски смещение по Z;default=0]" rotangle="[Наклонные доски поворот;type=real;default=0]"></material>
+            </planks>
+
+            <script ref="setcolours" currpre="1">
+                gFillPen="[Перо штриховки стоек;prompt=Перо штриховки стоек (пусто=по умолч., -=нет);default=]"
+            </script>
+
+            <!-- Скрипт генерации ID -->
+            <renumscriptnew ref="[Скрипт генерации ID;prompt=Скрипт назначения ID досок:;default=]"></renumscriptnew>
+
+            <insulation
+              create="[Изоляция создать;type=real;default=0]"
+              thickness="[Изоляция толщина;type=length;default=0]"
+              zoff="[Изоляция смещение по Z;type=length;default=0]"
+              leftoff="[Изоляция отступ слева;type=length;default=0]"
+              rightoff="[Изоляция отступ справа;type=length;default=0]"
+              topoff="[Изоляция отступ сверху;type=length;default=0]"
+              botoff="[Изоляция отступ снизу;type=length;default=0]"
+              explode="[Изоляция разделить по стойкам;type=real;default=0]"
+              minsize="[Изоляция минимальный размер;type=length;default=0.010]"
+              split_if_bigger="[Изоляция размер по длине (м);type=length;default=0]"
+              split_if_bigger_percentage="[Изоляция допуск для последней плиты в %;type=real;default=0]">
+              <settings>
+                <layer>[Изоляция слой;type=layer]</layer>
+                <objparam name="iShowDiaLine">0</objparam>
+                <objparam name="iFill">[Изоляция заливка в 2D;default=25 %]</objparam>
+                <objparam name="iMatId">[Изоляция материал;default=INSULATION XXX]</objparam>
+                <objparam name="iWeightM3">[Изоляция плотность кг/м3;type=real;default=30]</objparam>
+                <objparam name="iUseRgb3D">1</objparam>
+                <objparam name="iFillFrom3D">1</objparam>
+                <objparam name="iRed">[Изоляция интенсивность красного;type=real;default=0.90]</objparam>
+                <objparam name="iGreen">[Изоляция интенсивность зеленого;type=real;default=0.82]</objparam>
+                <objparam name="iBlue">[Изоляция интенсивность синего;type=real;default=0.50]</objparam>
+                <elemparam name="cutfillpen">[Изоляция перо штриховки сечения;default=]</elemparam>
+                <elemparam name="cutfillbgpen">[Изоляция перо фона штриховки сечения;default=]</elemparam>
+                <elemparam name="cutlinepen">[Изоляция перо линии контура сечения;default=]</elemparam>
+                <elemparam name="cutfill">[Изоляция тип штриховки сечения;default=]</elemparam>
+              </settings>
+            </insulation>
+
+            <operations>
+              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="bottom*|top*|2ndbottom*|2ndtop*|vertical_x|contourtilted">
+                <cut jointgap="0.000" extendmaxlen="0.0"></cut>
+              </jointo>
+
+              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="contourtilted_opening">
+                <cut conntype="endtoline" jointgap="0.000" extendmaxlen="0.0"></cut>
+              </jointo>
+
+              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="contourtilted_opening">
+                <cut conntype="linex" maxdisttoend="0.050" jointgap="0.000" extendmaxlen="0.0"></cut>
+              </jointo>
+
+              <jointo target="contourtilted" operator="top_force">
+                <cut conntype="hasx" absangle="60" jointgap="0.000" extendmaxlen="0.0" skipopface="15" removepart="keeplonger"></cut>
+              </jointo>
+            </operations>
+          </layer>
+        </layers>
+        <cncinfo cnc_outputline="[cnc_outputline]" cnc_nailgun="[cnc_nailgun]" cnc_matindex="[cnc_matindex]" cnc_matname="[cnc_matname]" cnc_isframing="[cnc_isframing]"></cncinfo>
+      </elemtemplate>
