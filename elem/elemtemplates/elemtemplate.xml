@@ -133,22 +133,34 @@
             </insulation>
 
             <operations>
-              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="bottom*|top*|2ndbottom*|2ndtop*|vertical_x|contourtilted">
-                <cut jointgap="0.000" extendmaxlen="0.0"></cut>
-              </jointo>
+  <!-- Стойки (основные, проемные, сдвоенные) подрезаются по обвязкам
+        (нижней, верхней, сдвоенным), горизонтальным элементам и наклонным доскам -->
+  <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double"
+          operator="bottom*|top*|2ndbottom*|2ndtop*|vertical_x|contourtilted">
+    <cut jointgap="0.000" extendmaxlen="0.0"></cut>
+  </jointo>
 
-              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="contourtilted_opening">
-                <cut conntype="endtoline" jointgap="0.000" extendmaxlen="0.0"></cut>
-              </jointo>
+  <!-- Стойки подрезаются по торцу наклонных досок проемов (conntype="endtoline") -->
+  <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double"
+          operator="contourtilted_opening">
+    <cut conntype="endtoline" jointgap="0.000" extendmaxlen="0.0"></cut>
+  </jointo>
 
-              <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double" operator="contourtilted_opening">
-                <cut conntype="linex" maxdisttoend="0.050" jointgap="0.000" extendmaxlen="0.0"></cut>
-              </jointo>
+  <!-- Тот же случай, но с допуском 50 мм от торца — "добивает" случаи,
+        когда пересечение чуть не доходит до конца доски -->
+  <jointo target="vertical_y|vertical_spacing|vertical_force|vertical_y_openingsupport|vertical_y_*double"
+          operator="contourtilted_opening">
+    <cut conntype="linex" maxdisttoend="0.050" jointgap="0.000" extendmaxlen="0.0"></cut>
+  </jointo>
 
-              <jointo target="contourtilted" operator="top_force">
-                <cut conntype="hasx" absangle="60" jointgap="0.000" extendmaxlen="0.0" skipopface="15" removepart="keeplonger"></cut>
-              </jointo>
-            </operations>
+  <!-- Наклонные доски подрезаются по верхней обвязке / принудительным доскам -->
+  <jointo target="contourtilted" operator="top_force">
+    <cut conntype="hasx" absangle="60" jointgap="0.000" extendmaxlen="0.0"
+         skipopface="15" removepart="keeplonger"></cut>
+  </jointo>
+
+</operations>
+
           </layer>
         </layers>
         <cncinfo cnc_outputline="[cnc_outputline]" cnc_nailgun="[cnc_nailgun]" cnc_matindex="[cnc_matindex]" cnc_matname="[cnc_matname]" cnc_isframing="[cnc_isframing]"></cncinfo>
